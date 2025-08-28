@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hakkari Science Club - DeepSeek AI Destekli</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #2c6b9e;
+            --secondary-color: #52b788;
+            --accent-color: #f4a261;
+            --dark-color: #264653;
+            --light-color: #f8f9fa;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: #333;
+            background-color: #f8f9fa;
+        }
+        
+        .navbar {
+            background-color: var(--primary-color);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .hero-section {
+            background: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url('https://images.unsplash.com/photo-1532094349884-543bc11b234d?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80');
+            background-size: cover;
+            background-position: center;
+            color: white;
+            padding: 100px 0;
+            margin-bottom: 40px;
+        }
+        
+        .section-title {
+            position: relative;
+            padding-bottom: 15px;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        
+        .section-title:after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80px;
+            height: 3px;
+            background-color: var(--secondary-color);
+        }
+        
+        .card {
+            transition: transform 0.3s, box-shadow 0.3s;
+            margin-bottom: 20px;
+            border: none;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.15);
+        }
+        
+        .card-img-top {
+            height: 200px;
+            object-fit: cover;
+        }
+        
+        .category-badge {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background-color: var(--secondary-color);
+            color: white;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+        }
+        
+        .btn-primary {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+        }
+        
+        .btn-primary:hover {
+            background-color: var(--dark-color);
+            border-color: var(--dark-color);
+        }
+        
+        .footer {
+            background-color: var(--dark-color);
+            color: white;
+            padding: 50px 0 20px;
+            margin-top: 50px;
+        }
+        
+        .ai-feature {
+            background-color: #f0f8ff;
+            border-radius: 10px;
+            padding: 30px;
+            margin-bottom: 30px;
+            border-left: 5px solid var(--accent-color);
+        }
+        
+        .chat-container {
+            background-color: white;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            overflow: hidden;
+            margin-bottom: 30px;
+        }
+        
+        .chat-header {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 15px;
+            text-align: center;
+        }
+        
+        .chat-messages {
+            padding: 20px;
+            height: 300px;
+            overflow-y: auto;
+            background-color: #f9f9f9;
+        }
+        
+        .message {
+            margin-bottom: 15px;
+            padding: 10px 15px;
+            border-radius: 18px;
+            max-width: 80%;
+        }
+        
+        .user-message {
+            background-color: var(--primary-color);
+            color: white;
+            margin-left: auto;
+            border-bottom-right-radius: 5px;
+        }
+        
+        .bot-message {
+            background-color: #e9ecef;
+            color: #333;
+            border-bottom-left-radius: 5px;
+        }
+        
+        .chat-input {
+            display: flex;
+            padding: 15px;
+            background-color: white;
+            border-top: 1px solid #eee;
+        }
+        
+        .ai-badge {
+            background-color: var(--accent-color);
+            color: white;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 0.7rem;
+            margin-left: 10px;
+            vertical-align: middle;
+        }
+        
+        /* Admin Panel Styles */
+        .admin-panel {
+            position: fixed;
+            top: 0;
+            right: -400px;
+            width: 400px;
+            height: 100vh;
+            background-color: white;
+            box-shadow: -5px 0 15px rgba(0,0,0,0.1);
+            z-index: 1050;
+            transition: right 0.3s ease;
+            overflow-y: auto;
+            padding: 20px;
+        }
+        
+        .admin-panel.open {
+            right: 0;
+        }
+        
+        .admin-toggle {
+            position: fixed;
+            top: 50%;
+            right: 0;
+            transform: translateY(-50%);
+            background-color: var(--primary-color);
+            color: white;
+            padding: 10px 15px;
+            border-radius: 5px 0 0 5px;
+            cursor: pointer;
+            z-index: 1040;
+            writing-mode: vertical-rl;
+            text-orientation: mixed;
+        }
+        
+        .admin-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            z-index: 1040;
+            display: none;
+        }
+        
+        .admin-overlay.open {
+            display: block;
+        }
+        
+        .form-label {
+            font-weight: 500;
+        }
+        
+        .loading-dots {
+            display: inline-block;
+        }
+        
+        .loading-dots::after {
+            content: '';
+            animation: dots 1.5s steps(5, end) infinite;
+        }
+        
+        @keyframes dots {
+            0%, 20% { content: '.'; }
+            40% { content: '..'; }
+            60%, 100% { content: '...'; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Admin Panel Toggle -->
+    <div class="admin-toggle" id="admin-toggle">
+        <span>Admin Paneli</span>
+    </div>
+    
+    <!-- Admin Panel Overlay -->
+    <div class="admin-overlay" id="admin-overlay"></div>
+    
+    <!-- Admin Panel -->
+    <div class="admin-panel" id="admin-panel">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h4>Admin Paneli</h4>
+            <button type="button" class="btn-close" id="close-admin"></button>
+        </div>
+        
+        <ul class="nav nav-tabs mb-3" id="adminTabs" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active" id="content-tab" data-bs-toggle="tab" data-bs-target="#content" type="button" role="tab">İçerik</button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="ai-tab" data-bs-toggle="tab" data-bs-target="#ai" type="button" role="tab">Yapay Zeka</button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="settings-tab" data-bs-toggle="tab" data-bs-target="#settings" type="button" role="tab">Ayarlar</button>
+            </li>
+        </ul>
+        
+        <div class="tab-content" id="adminTabContent">
+            <div class="tab-pane fade show active" id="content" role="tabpanel">
+                <div class="mb-3">
+                    <label class="form-label">Site Başlığı</label>
+                    <input type="text" class="form-control" id="site-title" value="Hakkari Science Club">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Site Açıklaması</label>
+                    <textarea class="form-control" id="site-description" rows="2">Bilimin ışığında, yapay zeka destekli keşiflerle dolu bir yolculuk</textarea>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Hero Görsel URL</label>
+                    <input type="text" class="form-control" id="hero-image" value="https://images.unsplash.com/photo-1532094349884-543bc11b234d?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">İletişim Email</label>
+                    <input type="text" class="form-control" id="contact-email" value="info@hakkariscience.org">
+                </div>
+                <button class="btn btn-primary" onclick="saveContentChanges()">Değişiklikleri Kaydet</button>
+            </div>
+            
+            <div class="tab-pane fade" id="ai" role="tabpanel">
+                <div class="alert alert-info">
+                    <strong>DeepSeek API Ücretsiz!</strong> <a href="https://platform.deepseek.com" target="_blank">Buradan</a> API anahtarınızı alabilirsiniz.
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">DeepSeek API Anahtarı</label>
+                    <input type="password" class="form-control" id="deepseek-key" placeholder="sk-...">
+                    <div class="form-text">DeepSeek'ten aldığınız ücretsiz API anahtarını buraya girin.</div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">AI Davranışı</label>
+                    <textarea class="form-control" id="ai-behavior" rows="3">Sen Hakkari Science Club için çalışan bir bilim asistanısın. Kullanıcılara bilimsel konularda yardımcı ol, sorularını cevapla ve onları bilimsel düşünmeye teşvik et. Cevapların Türkçe ve anlaşılır olsun. Amacın bilimi sevdirmek ve öğretmek.</textarea>
+                    <div class="form-text">Yapay zekanın nasıl davranacağını belirleyin.</div>
+                </div>
+                <div class="form-check form-switch mb-3">
+                    <input class="form-check-input" type="checkbox" id="ai-enabled" checked>
+                    <label class="form-check-label" for="ai-enabled">Yapay Zeka Özelliği Aktif</label>
+                </div>
+                <button class="btn btn-primary" onclick="saveAISettings()">AI Ayarlarını Kaydet</button>
+                
+                <div class="mt-4 p-3 bg-light rounded">
+                    <h6>API Testi</h6>
+                    <p class="small">API'nizin çalışıp çalışmadığını test edin:</p>
+                    <button class="btn btn-sm btn-outline-primary" onclick="testDeepSeekAPI()">API Bağlantı Testi</button>
+                    <div id="api-test-result" class="mt-2 small"></div>
+                </div>
+            </div>
+            
+            <div class="tab-pane fade" id="settings" role="tabpanel">
+                <div class="mb-3">
+                    <label class="form-label">Şifre</label>
+                    <input type="password" class="form-control" id="admin-password" placeholder="Admin paneli şifresi">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Site Yedekle</label>
+                    <button class="btn btn-outline-secondary d-block w-100" onclick="exportSettings()">Ayarları Dışa Aktar</button>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Site Geri Yükle</label>
+                    <input type="file" class="form-control" id="import-settings">
+                    <button class="btn btn-outline-secondary mt-2 w-100" onclick="importSettings()">Ayarları İçe Aktar</button>
+                </div>
+                <div class="mb-3">
+                    <button class="btn btn-danger w-100" onclick="resetSettings()">Ayarları Sıfırla</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark sticky-top">
+        <div class="container">
+            <a class="navbar-brand" href="#">
+                <i class="fas fa-atom me-2"></i><span id="site-title-nav">Hakkari Science Club</span>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="#">Ana Sayfa</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#">Makaleler</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#">Projeler</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#">Etkinlikler</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#">AI Asistan</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#">Hakkımızda</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero-section text-center" id="hero-section">
+        <div class="container">
+            <h1 class="display-4 fw-bold" id="hero-title">Hakkari Science Club</h1>
+            <p class="lead" id="hero-description">Bilimin ışığında, yapay zeka destekli keşfilerle dolu bir yolculuk</p>
+            <a href="#ai-assistant" class="btn btn-lg btn-warning mt-3">
+                <i class="fas fa-robot me-2"></i>AI Asistanı Dene
+            </a>
+        </div>
+    </section>
+
+    <!-- AI Features Section -->
+    <section class="py-5">
+        <div class="container">
+            <h2 class="section-title">Yapay Zeka Destekli Özelliklerimiz</h2>
+            
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="ai-feature text-center">
+                        <i class="fas fa-comment-dots fa-3x mb-3 text-primary"></i>
+                        <h4>AI Bilim Asistanı</h4>
+                        <p>Bilimsel konularda sorularınızı yanıtlayan, Türkçe destekli akıllı sohbet robotu</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="ai-feature text-center">
+                        <i class="fas fa-newspaper fa-3x mb-3 text-primary"></i>
+                        <h4>Akıllı İçerik Önerileri</h4>
+                        <p>İlgi alanlarınıza göre kişiselleştirilmiş makale ve proje önerileri</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="ai-feature text-center">
+                        <i class="fas fa-language fa-3x mb-3 text-primary"></i>
+                        <h4>Çok Dilli Destek</h4>
+                        <p>İngilizce bilimsel terimler için anlık Türkçe açıklamalar ve çeviriler</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- AI Assistant Section -->
+    <section id="ai-assistant" class="py-5 bg-light">
+        <div class="container">
+            <h2 class="section-title">Bilim AI Asistanı</h2>
+            <p class="text-center mb-4">Bilimle ilgili her konuda sorularınızı sorabilirsiniz</p>
+            
+            <div class="row justify-content-center">
+                <div class="col-md-8">
+                    <div class="chat-container">
+                        <div class="chat-header">
+                            <h5 class="mb-0"><i class="fas fa-robot me-2"></i>Bilim AI Asistanı</h5>
+                            <span class="badge bg-success" id="ai-status">Çevrimiçi</span>
+                        </div>
+                        <div class="chat-messages" id="chat-messages">
+                            <div class="message bot-message">
+                                Merhaba! Ben Hakkari Science Club'ın AI asistanıyım. Bilimle ilgili merak ettiğiniz her şeyi sorabilirsiniz. Size nasıl yardımcı olabilirim?
+                            </div>
+                        </div>
+                        <div class="chat-input">
+                            <input type="text" class="form-control me-2" id="user-input" placeholder="Buraya sorunuzu yazın...">
+                            <button class="btn btn-primary" id="send-message"><i class="fas fa-paper-plane"></i></button>
+                        </div>
+                    </div>
+                    <p class="text-muted small text-center">
+                        <i class="fas fa-info-circle me-1"></i>DeepSeek AI teknolojisi ile güçlendirilmiştir
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Articles Section -->
+    <section class="py-5">
+        <div class="container">
+            <h2 class="section-title">Son Bilimsel Makaleler</h2>
+            
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="card">
+                        <span class="category-badge">Fizik</span>
+                        <img src="https://images.unsplash.com/photo-1502136969935-8d8eef54d77b?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" class="card-img-top" alt="Kuantum Fiziği">
+                        <div class="card-body">
+                            <h5 class="card-title">Kuantum Fiziğine Giriş</h5>
+                            <p class="card-text">Kuantum dünyasının temel prensiplerini ve günlük hayatımızdaki etkilerini keşfedin.</p>
+                            <a href="#" class="btn btn-sm btn-primary">Devamını Oku</a>
+                            <span class="ai-badge">AI Önerisi</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card">
+                        <span class="category-badge">Biyoloji</span>
+                        <img src="https://images.unsplash.com/photo-1530026405186-1fada45a7b2c?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" class="card-img-top" alt="Genetik">
+                        <div class="card-body">
+                            <h5 class="card-title">CRISPR Teknolojisi</h5>
+                            <p class="card-text">Gen düzenleme teknolojisinin etik boyutları ve tıptaki uygulamaları hakkında detaylar.</p>
+                            <a href="#" class="btn btn-sm btn-primary">Devamını Oku</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card">
+                        <span class="category-badge">Yapay Zeka</span>
+                        <img src="https://images.unsplash.com/photo-1677442135135-416f8aa26a5b?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" class="card-img-top" alt="Yapay Zeka">
+                        <div class="card-body">
+                            <h5 class="card-title">Yapay Zeka ve Etik</h5>
+                            <p class="card-text">AI teknolojilerinin gelişimiyle ortaya çıkan etik sorunlar ve çözüm önerileri.</p>
+                            <a href="#" class="btn btn-sm btn-primary">Devamını Oku</a>
+                            <span class="ai-badge">AI Önerisi</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Events Section -->
+    <section class="py-5 bg-light">
+        <div class="container">
+            <h2 class="section-title">Yaklaşan Etkinlikler</h2>
+            
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="card mb-3">
+                        <div class="row g-0">
+                            <div class="col-md-4">
+                                <img src="https://images.unsplash.com/photo-1540575467063-178a50c2df87?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" class="img-fluid rounded-start h-100" alt="Bilim Fuarı">
+                            </div>
+                            <div class="col-md-8">
+                                <div class="card-body">
+                                    <h5 class="card-title">Okul Bilim Fuarı</h5>
+                                    <p class="card-text"><small class="text-muted"><i class="far fa-calendar me-1"></i>15 Ekim 2023</small></p>
+                                    <p class="card-text">Öğrenci projelerinin sergileneceği yıllık bilim fuarımız.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card mb-3">
+                        <div class="row g-0">
+                            <div class="col-md-4">
+                                <img src="https://images.unsplash.com/photo-1553877522-43269d4ea984?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" class="img-fluid rounded-start h-100" alt="AI Konferans">
+                            </div>
+                            <div class="col-md-8">
+                                <div class="card-body">
+                                    <h5 class="card-title">Yapay Zeka Atölyesi</h5>
+                                    <p class="card-text"><small class="text-muted"><i class="far fa-calendar me-1"></i>22 Ekim 2023</small></p>
+                                    <p class="card-text">AI teknolojileri ve uygulamaları hakkında interaktif atölye çalışması.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-4">
+                    <h5>Hakkari Science Club</h5>
+                    <p>Bilimi sevdirme ve yayma misyonuyla kurulmuş bir öğrenci kulübüyüz.</p>
+                </div>
+                <div class="col-md-4">
+                    <h5>İletişim</h5>
+                    <p><i class="fas fa-map-marker-alt me-2"></i> Hakkari, Türkiye</p>
+                    <p><i class="fas fa-envelope me-2"></i> <span id="footer-email">info@hakkariscience.org</span></p>
+                </div>
+                <div class="col-md-4">
+                    <h5>Bizi Takip Edin</h5>
+                    <div class="d-flex gap-3 mt-3">
+                        <a href="#" class="text-white"><i class="fab fa-facebook-f fa-lg"></i></a>
+                        <a href="#" class="text-white"><i class="fab fa-twitter fa-lg"></i></a>
+                        <a href="#" class="text-white"><i class="fab fa-instagram fa-lg"></i></a>
+                        <a href="#" class="text-white"><i class="fab fa-youtube fa-lg"></i></a>
+                    </div>
+                </div>
+            </div>
+            <hr class="mt-4 bg-light">
+            <p class="text-center mb-0">© 2023 Hakkari Science Club. Tüm hakları saklıdır.</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Yönetim Paneli İşlevleri
+        document.addEventListener('DOMContentLoaded', function() {
+            // Yönetim paneli açma/kapama
+            document.getElementById('admin-toggle').addEventListener('click', function() {
+                document.getElementById('admin-panel').classList.add('open');
+                document.getElementById('admin-overlay').classList.add('open');
+            });
+            
+            document.getElementById('close-admin').addEventListener('click', closeAdminPanel);
+            document.getElementById('admin-overlay').addEventListener('click', closeAdminPanel);
+            
+            // Ayarları yükle
+            loadSettings();
+            
+            // AI sohbet botu
+            initializeChatBot();
+        });
+        
+        function closeAdminPanel() {
+            document.getElementById('admin-panel').classList.remove('open');
+            document.getElementById('admin-overlay').classList.remove('open');
+        }
+        
+        function loadSettings() {
+            const settings = JSON.parse(localStorage.getItem('hakkariScienceSettings')) || {};
+            
+            // İçerik ayarları
+            if (settings.siteTitle) {
+                document.getElementById('site-title').value = settings.siteTitle;
+                document.getElementById('site-title-nav').textContent = settings.siteTitle;
+                document.getElementById('hero-title').textContent = settings.siteTitle;
+            }
+            
+            if (settings.siteDescription) {
+                document.getElementById('site-description').value = settings.siteDescription;
+                document.getElementById('hero-description').textContent = settings.siteDescription;
+            }
+            
+            if (settings.heroImage) {
+                document.getElementById('hero-image').value = settings.heroImage;
+                document.getElementById('hero-section').style.backgroundImage = `linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url('${settings.heroImage}')`;
+            }
+            
+            if (settings.contactEmail) {
+                document.getElementById('contact-email').value = settings.contactEmail;
+                document.getElementById('footer-email').textContent = settings.contactEmail;
+            }
+            
+            // AI ayarları
+            if (settings.deepseekKey) {
+                document.getElementById('deepseek-key').value = settings.deepseekKey;
+            }
+            
+            if (settings.aiBehavior) {
+                document.getElementById('ai-behavior').value = settings.aiBehavior;
+            }
+            
+            if (settings.aiEnabled !== undefined) {
+                document.getElementById('ai-enabled').checked = settings.aiEnabled;
+                updateAIStatus(settings.aiEnabled);
+            }
+        }
+        
+        function updateAIStatus(enabled) {
+            const statusElement = document.getElementById('ai-status');
+            if (enabled) {
+                statusElement.textContent = 'Çevrimiçi';
+                statusElement.className = 'badge bg-success';
+            } else {
+                statusElement.textContent = 'Devre Dışı';
+                statusElement.className = 'badge bg-secondary';
+            }
+        }
+        
+        function saveContentChanges() {
+            const settings = JSON.parse(localStorage.getItem('hakkariScienceSettings')) || {};
+            
+            settings.siteTitle = document.getElementById('site-title').value;
+            settings.siteDescription = document.getElementById('site-description').value;
+            settings.heroImage = document.getElementById('hero-image').value;
+            settings.contactEmail = document.getElementById('contact-email').value;
+            
+            localStorage.setItem('hakkariScienceSettings', JSON.stringify(settings));
+            
+            // Sayfayı güncelle
+            document.getElementById('site-title-nav').textContent = settings.siteTitle;
+            document.getElementById('hero-title').textContent = settings.siteTitle;
+            document.getElementById('hero-description').textContent = settings.siteDescription;
+            document.getElementById('hero-section').style.backgroundImage = `linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url('${settings.heroImage}')`;
+            document.getElementById('footer-email').textContent = settings.contactEmail;
+            
+            alert('İçerik değişiklikleri kaydedildi!');
+        }
+        
+        function saveAISettings() {
+            const settings = JSON.parse(localStorage.getItem('hakkariScienceSettings')) || {};
+            
+            settings.deepseekKey = document.getElementById('deepseek-key').value;
+            settings.aiBehavior = document.getElementById('ai-behavior').value;
+            settings.aiEnabled = document.getElementById('ai-enabled').checked;
+            
+            localStorage.setItem('hakkariScienceSettings', JSON.stringify(settings));
+            
+            updateAIStatus(settings.aiEnabled);
+            alert('AI ayarları kaydedildi!');
+        }
+        
+        async function testDeepSeekAPI() {
+            const apiKey = document.getElementById('deepseek-key').value;
+            const resultElement = document.getElementById('api-test-result');
+            
+            if (!apiKey) {
+                resultElement.innerHTML = '<span class="text-danger">Lütfen önce API anahtarını girin</span>';
+                return;
+            }
+            
+            resultElement.innerHTML = '<span class="text-info">Test ediliyor<span class="loading-dots"></span></span>';
+            
+            try {
+                const response = await fetch('https://api.deepseek.com/v1/chat/completions', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${apiKey}`
+                    },
+                    body: JSON.stringify({
+                        model: 'deepseek-chat',
+                        messages: [
+                            {
+                                role: 'user',
+                                content: 'Merhaba, bu bir test mesajıdır. Lütfen cevap verir misin?'
+                            }
+                        ],
+                        max_tokens: 50
+                    })
+                });
+                
+                if (response.ok) {
+                    resultElement.innerHTML = '<span class="text-success">✓ API bağlantısı başarılı!</span>';
+                } else {
+                    const errorData = await response.json();
+                    resultElement.innerHTML = `<span class="text-danger">API hatası: ${errorData.error?.message || 'Bilinmeyen hata'}</span>`;
+                }
+            } catch (error) {
+                resultElement.innerHTML = `<span class="text-danger">Bağlantı hatası: ${error.message}</span>`;
+            }
+        }
+        
+        function exportSettings() {
+            const settings = JSON.parse(localStorage.getItem('hakkariScienceSettings')) || {};
+            const dataStr = JSON.stringify(settings);
+            const dataUri = 'data:application/json;charset=utf-8,'+ encodeURIComponent(dataStr);
+            
+            const exportFileDefaultName = 'hakkari_science_settings.json';
+            
+            const linkElement = document.createElement('a');
+            linkElement.setAttribute('href', dataUri);
+            linkElement.setAttribute('download', exportFileDefaultName);
+            linkElement.click();
+        }
+        
+        function importSettings() {
+            const fileInput = document.getElementById('import-settings');
+            const file = fileInput.files[0];
+            
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    try {
+                        const settings = JSON.parse(e.target.result);
+                        localStorage.setItem('hakkariScienceSettings', JSON.stringify(settings));
+                        loadSettings();
+                        alert('Ayarlar başarıyla içe aktarıldı!');
+                    } catch (error) {
+                        alert('Dosya okunurken bir hata oluştu: ' + error.message);
+                    }
+                };
+                reader.readAsText(file);
+            } else {
+                alert('Lütfen bir dosya seçin.');
+            }
+        }
+        
+        function resetSettings() {
+            if (confirm('Tüm ayarları sıfırlamak istediğinize emin misiniz? Bu işlem geri alınamaz.')) {
+                localStorage.removeItem('hakkariScienceSettings');
+                loadSettings();
+                alert('Ayarlar sıfırlandı!');
+            }
+        }
+        
+        // AI Sohbet Botu İşlevleri
+        function initializeChatBot() {
+            const chatMessages = document.getElementById('chat-messages');
+            const userInput = document.getElementById('user-input');
+            const sendButton = document.getElementById('send-message');
+            
+            // Örnek sorular ve cevaplar (fallback için)
+            const fallbackResponses = {
+                'merhaba': 'Merhaba! Ben Hakkari Science Club AI asistanıyım. Bilimle ilgili sorularınızı cevaplamaktan mutluluk duyarım!',
+                'nasılsın': 'Teşekkür ederim! Ben bir yapay zeka modeliyim ve bilim hakkında konuşmaktan her zaman heyecan duyuyorum.',
+                'teşekkür': 'Rica ederim! Başka sorunuz varsa sormaktan çekinmeyin.',
+                'hakkari': 'Hakkari, Türkiye\'nin doğusunda yer alan ve muhteşem doğal güzelliklere sahip bir şehrimizdir. Hakkari Science Club olarak bu güzel şehirde bilimi yaymaya çalışıyoruz.',
+                'bilim': 'Bilim, evreni anlamak ve açıklamak için gözlem, deney ve mantıksal akıl yürütme yoluyla sistematik olarak bilgi edinme çabasıdır. Bilim sayesinde dünyamızı ve evreni daha iyi anlayabiliriz.'
+            };
+            
+            function addMessage(message, isUser) {
+                const messageDiv = document.createElement('div');
+                messageDiv.classList.add('message');
+                messageDiv.classList.add(isUser ? 'user-message' : 'bot-message');
+                messageDiv.textContent = message;
+                chatMessages.appendChild(messageDiv);
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            }
+            
+            function addLoadingMessage() {
+                const loadingDiv = document.createElement('div');
+                loadingDiv.classList.add('message', 'bot-message');
+                loadingDiv.id = 'loading-message';
+                loadingDiv.innerHTML = 'Düşünüyorum<span class="loading-dots"></span>';
+                chatMessages.appendChild(loadingDiv);
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+                return loadingDiv;
+            }
+            
+            function removeLoadingMessage() {
+                const loadingMessage = document.getElementById('loading-message');
+                if (loadingMessage) {
+                    loadingMessage.remove();
+                }
+            }
+            
+            function getFallbackResponse(input) {
+                input = input.toLowerCase();
+                
+                for (const [keyword, response] of Object.entries(fallbackResponses)) {
+                    if (input.includes(keyword)) {
+                        return response;
+                    }
+                }
+                
+                return 'Üzgünüm, bu konuda yeterli bilgim yok. Lütfen başka bir bilimsel soru sormayı deneyin. Size nasıl yardımcı olabilirim?';
+            }
+            
+            async function getAIResponse(input) {
+                const settings = JSON.parse(localStorage.getItem('hakkariScienceSettings')) || {};
+                
+                // Eğer DeepSeek API anahtarı yoksa veya AI devre dışıysa fallback kullan
+                if (!settings.deepseekKey || !settings.aiEnabled) {
+                    return getFallbackResponse(input);
+                }
+                
+                try {
+                    // DeepSeek API'sine istek gönder
+                    const response = await fetch('https://api.deepseek.com/v1/chat/completions', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${settings.deepseekKey}`
+                        },
+                        body: JSON.stringify({
+                            model: 'deepseek-chat',
+                            messages: [
+                                {
+                                    role: 'system',
+                                    content: settings.aiBehavior || 'Sen Hakkari Science Club için çalışan bir bilim asistanısın. Kullanıcılara bilimsel konularda yardımcı ol, sorularını cevapla ve onları bilimsel düşünmeye teşvik et. Cevapların Türkçe ve anlaşılır olsun.'
+                                },
+                                {
+                                    role: 'user',
+                                    content: input
+                                }
+                            ],
+                            max_tokens: 1000,
+                            temperature: 0.7
+                        })
+                    });
+                    
+                    const data = await response.json();
+                    
+                    if (data.error) {
+                        console.error('DeepSeek API Hatası:', data.error);
+                        return getFallbackResponse(input);
+                    }
+                    
+                    return data.choices[0].message.content;
+                } catch (error) {
+                    console.error('API İsteği Hatası:', error);
+                    return getFallbackResponse(input);
+                }
+            }
+            
+            sendButton.addEventListener('click', async function() {
+                const message = userInput.value.trim();
+                if (message) {
+                    addMessage(message, true);
+                    userInput.value = '';
+                    userInput.disabled = true;
+                    sendButton.disabled = true;
+                    
+                    // Yükleniyor mesajı göster
+                    const loadingMessage = addLoadingMessage();
+                    
+                    // AI yanıtı al
+                    try {
+                        const response = await getAIResponse(message);
+                        removeLoadingMessage();
+                        addMessage(response, false);
+                    } catch (error) {
+                        removeLoadingMessage();
+                        addMessage('Üzgünüm, bir hata oluştu. Lütfen daha sonra tekrar deneyin.', false);
+                    }
+                    
+                    userInput.disabled = false;
+                    sendButton.disabled = false;
+                    userInput.focus();
+                }
+            });
+            
+            userInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    sendButton.click();
+                }
+            });
+        }
+    </script>
+</body>
+</html>
